@@ -1,0 +1,10 @@
+export const acknowledgments = [
+  {name: "The Wikimedia Foundation", link: "https://wikimediafoundation.org/", blurb: "The organization behind Wikipedia and its related resources. Where would we be without the stewards of free knowledge?"},
+  {name: "The Wiki Game", link: "https://www.thewikigame.com/", blurb: "This game has been around in some shape or form since Wikipedia first existed but we would be remiss to not acknowledge Alex Clemesha's implementation thereof. We just found the 120s time limit a bit too jarring for our tastes."},
+  {name: "Six Degrees of Wikipedia", link: "https://sixdegreesofwikipedia.com", blurb: "Jacob Wenger created this tool for calculating the shortest path between 2 articles via bi-directional BFS. Our lists of starter and target articles were curated with its use."},
+  {name: "Radix Colors", link: "https://radix-ui.com/colors", blurb: "Designing a new app can be a daunting task especially once you throw accessibility into the mix. Thankfully, the team at WorkOS created an opinionated palette generator specifically with that in mind."},
+  {name: "The Movie Database", link: "https://themoviedb.org", blurb: "The open source filmography API that powers Bacon's Law. We love and appreciate the existence of an open source alternative to the IMDB."},
+  {name: "Six Degrees of Bacon", link: "https://sixdegreesofbacon.org", blurb: "Thomas Sullivan parsed through the veritable trove of TMDB data in order to build this API which contains virtually every actor and their shortest path to Mr. Bacon."},
+  {name: "Kevin Bacon", link: "https://sixdegrees.org", blurb: "The man, the myth, the legend. The game doesn't exist without the eponymous man. The esteemed actor has leaned into said notoriety, starting a nonprofit named '6 Degrees' which serves as a force amplifier for small grassroots organizations."},
+  {name: "Hugeicons", link: "https://hugeicons.com", blurb: "A supposedly more modern icon library for those seeking an alternative to FontAwesome like we were."}
+]
