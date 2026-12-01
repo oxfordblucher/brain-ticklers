@@ -5,6 +5,7 @@ import Card from "../components/Card.jsx";
 export default function Picker() {
 
   return (
+    <>
     <div>
       <h2>Select a game</h2>
       <dl>
@@ -16,5 +17,6 @@ export default function Picker() {
       ))}
       </dl>
     </div>
+    </>
   )
 }

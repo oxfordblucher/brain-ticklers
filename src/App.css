@@ -4,10 +4,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1rem var(--padding-ct);
+  padding-inline: var(--padding-ct);
   background-color: var(--color-bg);
-  height: 40px;
-  border-bottom: 1px solid var(--gray-6)
+  height: 32px;
+  border-bottom: 1px solid var(--gray-6);
+  font-size: 1rem;
 }
 
 .site-title {
@@ -20,11 +21,14 @@ nav {
   padding: 0;
   display: flex;
   gap: var(--gap);
+  height: 32px;
+  align-items: center;
 
   button {
     display: block;
     padding: 0;
     margin: 0;
+    line-height: 1;
 
     svg {
       margin-top: 3px;
@@ -40,7 +44,7 @@ nav {
       display: block;
       position: absolute;
       left: 0;
-      top: 72px;
+      top: 30px;
       background-color: var(--color-bg);
       z-index: 99;
       width: 100%;
@@ -96,7 +100,7 @@ dl {
   flex-wrap: wrap;
   margin-bottom: 2rem;
   border-collapse: collapse;
-  gap: 1rem;
+  gap: 2rem;
 
   >div {
     flex: 0 0 100%;
@@ -149,6 +153,7 @@ dl {
 .game-interface {
   flex: 1 0 0;
   display: flex;
+  padding-inline: var(--padding-ct)
 }
 
 footer {
@@ -239,22 +244,14 @@ form {
     flex-wrap: wrap;
 
     >div {
-      flex-basis: calc(50% - 8px);
-      padding-inline: 1rem;
+      flex-basis: calc(50% - 1rem);
+      padding-inline: 2rem;
     }
-  }
-
-  .game-interface aside {
-    width: calc(var(--padding-ct) + min(18%, 273px));
-    background-color: var(--gray-3);
-    padding-left: var(--padding-ct);
-    box-sizing: border-box;
   }
 
   .game-board {
     flex: 1 0 0;
     padding-block: 2rem;
-    padding-inline: 2rem var(--padding-ct);
   }
 
   .vvw-start {
@@ -275,6 +272,8 @@ form {
   .vvw-start-btns {
     display: flex;
     justify-content: space-around;
+    gap: 2rem;
+    margin-inline: auto;
   }
 
   footer {
@@ -288,7 +287,7 @@ form {
     }
 
     >div:first-child {
-      max-width: calc(25% - 1rem);
+      max-width: calc(15% - 1rem);
     }
 
     .feedback-form {

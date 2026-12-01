@@ -1,11 +1,13 @@
 import { useOutletContext } from "react-router"
-import { useEffect, useState } from "react"
+import { useEffect, useState, useCallback, useTransition } from "react"
+import { fetchArticles } from "./vvw-script"
 
 export default function WikiRacer() {
   const { setHud } = useOutletContext()
+  const [error, setError] = useState(null)
   const [pair, setPair] = useState({
-    start: "",
-    end: ""
+    start: {title: "", thumb: ""},
+    end: {title: "", thumb: ""}
   })
   const [gameState, setGameState] = useState({
     active: false,
@@ -13,49 +15,30 @@ export default function WikiRacer() {
     target: "",
     mode: "clicks"
   })
-
-  const fetchArticles = async () => {
-    let url = "https://en.wikipedia.org/w/api.php"
-    const params = {
-      action: "query",
-      format: "json",
-      formatversion: "2",
-      generator: "random",
-      grnnamespace: "0",
-      grnlimit: "2",
-      grnfilterredir: "nonredirects",
-      grnminsize: "15000",
-      prop: "pageimages",
-      piprop: "thumbnail",
-      pilimit: "max",
-      pithumbsize: "330"
-    }
-    url = url + "?origin=*"
-
-    Object.keys(params).forEach((key) => {
-      url += `&${key}=${params[key]}`
-    })
-
-    try {
-      const res = await fetch(url)
-      if (!res.ok) {
-        throw new Error(`HTTP error: ${res.status}`)
-      }
-      const data = await res.json()
-      const articles = data['query']['pages'] || []
-      
-      setPair({
-        start: {title: articles[0].title, thumbnail: articles[0].thumbnail.source ?? ''},
-        end: {title: articles[1].title, thumbnail: articles[1].thumbnail.source ?? ''}
-      })
-    } catch (err) {
-
-    }
+  const startGame = () => {
+    
   }
+  const [isPending, startTransition] = useTransition()
 
   useEffect(() => {
-    fetchArticles()
+    const controller = new AbortController()
+    fetchArticles({ signal: controller.signal })
+      .then(setPair)
+      .catch(err => {if (err.name !== 'AbortError') setError(err)})
+    return () => controller.abort()
   }, [])
+
+  const getNewPair = () => {
+    setError(null);
+    startTransition(async () => {
+      try {
+        const next = await fetchArticles();
+        startTransition(() => setPair(next))
+      } catch(err) {
+        setError(err)
+      }
+    })
+  }
 
   return (
     <>
@@ -65,16 +48,16 @@ export default function WikiRacer() {
           <article>
             <p>Start</p>
             <h2>{pair.start.title}</h2>
-            {pair.start.thumbnail && <img src={pair.start.thumbnail} />}
+            {pair.start.thumb && <img src={pair.start.thumb} />}
           </article>
           <article>
             <p>End</p>
             <h2>{pair.end.title}</h2>
-            {pair.end.thumbnail && <img src={pair.end.thumbnail} />}
+            {pair.end.thumb && <img src={pair.end.thumb} />}
           </article>
           <div className="vvw-start-btns">
-            <button>Play Now</button>
-            <button>Another Pair</button>
+            <button onClick={startGame} disabled={isPending}>Play Now</button>
+            <button onClick={() => getNewPair()} disabled={isPending}>Another Pair</button>
           </div>
         </div>
       }

@@ -22,7 +22,7 @@ export default function Footer() {
   }
 
   const formSubmit = () => {
-
+    
   }
 
   return (
@@ -34,7 +34,7 @@ export default function Footer() {
         <div className='game-lib'>
           <h2>Our Games</h2>
           <ul>
-            { Object.entries(gamesList).map(([slug, {name, component, icon: Icon}]) => (
+            { Object.entries(gamesList).map(([slug, {name, icon: Icon}]) => (
               <li key={slug}><Link to={`/games/${slug}`} >{<HugeiconsIcon icon={Icon} />} {name}</Link></li>
             ))}
           </ul>

@@ -41,7 +41,7 @@ export default function Header({hasHistory}) {
 
   return (
     <header className='header'>
-      <Link className='site-title' to={hasHistory ? "/dashboard" : "/"}><img height="32px" src={hero} /><span>Brain Ticklers</span></Link>
+      <Link className='site-title' to={hasHistory ? "/dashboard" : "/"}><img height="24px" src={hero} /><span>Brain Ticklers</span></Link>
       <nav>
         <button className="transparent" onClick={toggleTheme}><HugeiconsIcon icon={isDark ? Sun02Icon : Moon02Icon} /></button>
         <button id='nav-toggle' className="transparent" onClick={toggleNav}><HugeiconsIcon icon={MenuSquareIcon} /></button>
