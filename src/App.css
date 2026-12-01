@@ -52,7 +52,8 @@ nav {
 }
 
 main {
-  padding: 2rem var(--padding-ct);
+  display: flex;
+  width: 100%;
 
   button,
   .btn:not(.transparent) {
@@ -143,6 +144,11 @@ dl {
   h2 {
     margin-bottom: 0;
   }
+}
+
+.game-interface {
+  flex: 1 0 0;
+  display: flex;
 }
 
 footer {
@@ -236,6 +242,39 @@ form {
       flex-basis: calc(50% - 8px);
       padding-inline: 1rem;
     }
+  }
+
+  .game-interface aside {
+    width: calc(var(--padding-ct) + min(18%, 273px));
+    background-color: var(--gray-3);
+    padding-left: var(--padding-ct);
+    box-sizing: border-box;
+  }
+
+  .game-board {
+    flex: 1 0 0;
+    padding-block: 2rem;
+    padding-inline: 2rem var(--padding-ct);
+  }
+
+  .vvw-start {
+    display: flex;
+    flex-wrap: wrap;
+
+    article {
+      width: 50%;
+
+      img {
+        aspect-ratio: 1;
+        object-fit: contain;
+        margin-inline: auto;
+      }
+    }
+  }
+
+  .vvw-start-btns {
+    display: flex;
+    justify-content: space-around;
   }
 
   footer {

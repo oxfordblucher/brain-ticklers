@@ -11,7 +11,7 @@ export default function Picker() {
       {Object.entries(gamesList).map(([slug, {name, description, genre, thumbnail}]) => (
         <Card key={slug} head={genre} title={name} image={thumbnail} >
           <p>{description}</p>
-          <Link to={`/${slug}`} className="btn">Play</Link>
+          <Link to={`${slug}`} className="btn">Play</Link>
         </Card>
       ))}
       </dl>

@@ -6,11 +6,11 @@ export default function Game() {
   const [hud, setHud] = useState({})
 
   return (
-    <>
+    <div className='game-interface'>
       <Sidebar shown={true} hud={hud} />
-      <div className='game-interface'>
-        <Outlet context={{setHud}} />
+      <div className="game-board">
+        <Outlet context={{ setHud }} />
       </div>
-    </>
+    </div>
   )
 }

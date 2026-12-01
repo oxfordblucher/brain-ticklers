@@ -1,7 +1,7 @@
-import WikiRacer from "./WikiRacer"
-import KevinBacon from "./KevinBacon"
-import kb_thumb from "../assets/bacon.webp"
-import vvw_thumb from "../assets/vvw.webp"
+import WikiRacer from "./WikiRacer/WikiRacer"
+import KevinBacon from "./KevinBacon/KevinBacon"
+import kb_thumb from "./KevinBacon/bacon.webp"
+import vvw_thumb from "./WikiRacer/vvw.webp"
 import { CameraVideoIcon, GlobalEducationIcon } from "@hugeicons/core-free-icons"
 
 export const gamesList = {
