@@ -46,10 +46,10 @@ export const fetchArticles = async () => {
 }
 
 export const fetchArticleHTML = async (title) => {
-  let url = `https://wikipedia.org${encodeURIComponent(title)}`
+  let url = `https://wikipedia.org/w/rest.php/v1/page/${encodeURIComponent(title)}/html`
   const res = await fetch(url, {
     headers: {
-      "Api-User-Agent": "Veni Vidi Wiki/1.0"
+      "Api-User-Agent": "Veni Vidi Wiki/1.0 (https://oxfordblucher.github.io)"
     }
   })
   const html = await res.text()
