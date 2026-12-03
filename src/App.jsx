@@ -1,15 +1,35 @@
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
 import './App.css'
+import { Routes, Route, Navigate } from 'react-router'
+import Home from './pages/Home'
+import Dashboard from './pages/Dashboard'
+import About from './pages/About'
+import Header from './components/Header'
+import Footer from './components/Footer'
+import Game from './pages/Game'
+import Picker from './games/Picker'
+import { gamesList } from './games/games.js'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const hasHistory = Boolean(localStorage.getItem('vvw-venit'))
 
   return (
     <>
-      <h1>Hello, Launchcode!</h1>
+      <Header hasHistory={hasHistory} />
+      <main>
+        <Routes>
+          <Route path='/' element={hasHistory ? <Navigate to="/dashboard" replace /> : <Home />} />
+          <Route path='/dashboard' element={<Dashboard />} />
+          <Route path='/games' element={<Game />} >
+            <Route index element={<Picker />} />
+            {Object.entries(gamesList).map(([slug, {component: Component}]) => (
+              <Route path={slug} element={<Component />} />
+            ))}
+          </Route>
+          <Route path='/about' element={<About />} />
+        </Routes>
+      </main>
+      <Footer />
     </>
   )
 }
