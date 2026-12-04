@@ -1,3 +1,37 @@
+export const fetchStart = async () => {
+  const url = "https://en.wikipedia.org/w/api.php"
+  const params = {
+    origin: "*",
+    action: "query",
+    format: "json",
+    formatversion: "2",
+    generator: "random",
+    grnnamespace: "0",
+    grnlimit: "1",
+    grnfilterredir: "nonredirects",
+    grnminsize: "15000",
+    prop: "pageimages|categories",
+    piprop: "thumbnail",
+    pithumbsize: "330",
+    clshow: "!hidden"
+  }
+
+  try {
+    const searchParams = new URLSearchParams(params)
+    const res = await fetch(`${url}?${searchParams}`)
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}: ${await res.text()}`)
+    }
+    const data = await res.json()
+    if (data.error) {
+      throw new Error(data.error.info)
+    }
+    console.log(data)
+    return {success: true, data: data}
+  } catch (err) {
+    return {success: false, error: err}
+  }
+}
 export const fetchArticles = async () => {
   let url = "https://en.wikipedia.org/w/api.php"
   const params = {
@@ -12,7 +46,7 @@ export const fetchArticles = async () => {
     prop: "pageimages",
     piprop: "thumbnail",
     pilimit: "max",
-    pithumbsize: "330"
+    pithumbsize: "330",
   }
   url = url + "?origin=*"
 
