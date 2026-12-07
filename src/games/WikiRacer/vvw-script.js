@@ -1,3 +1,5 @@
+// import targetArticles from "./targetArticles.json" 
+
 export const fetchStart = async () => {
   const url = "https://en.wikipedia.org/w/api.php"
   const params = {
@@ -26,12 +28,18 @@ export const fetchStart = async () => {
     if (data.error) {
       throw new Error(data.error.info)
     }
-    console.log(data)
     return {success: true, data: data}
   } catch (err) {
     return {success: false, error: err}
   }
 }
+
+export const fetchTarget = () => {
+  const max = targetArticles.length
+  const rand = Math.floor(Math.random() * max)
+  return targetArticles[rand]
+}
+
 export const fetchArticles = async () => {
   let url = "https://en.wikipedia.org/w/api.php"
   const params = {

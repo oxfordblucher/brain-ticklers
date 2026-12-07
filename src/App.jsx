@@ -23,7 +23,7 @@ function App() {
           <Route path='/games' element={<Game />} >
             <Route index element={<Picker />} />
             {Object.entries(gamesList).map(([slug, {component: Component}]) => (
-              <Route path={slug} element={<Component />} />
+              <Route key={slug} path={slug} element={<Component />} />
             ))}
           </Route>
           <Route path='/about' element={<About />} />

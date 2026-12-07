@@ -1,5 +1,5 @@
 import { useOutletContext } from "react-router"
-import { useEffect, useState, useCallback, useTransition } from "react"
+import { useEffect, useState, useReducer, useTransition } from "react"
 import { fetchArticles } from "./vvw-script"
 
 export default function WikiRacer() {

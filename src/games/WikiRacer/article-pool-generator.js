@@ -11,9 +11,9 @@ const ACTION_PARAMS = {
   format: 'json',
   formatversion: '2',
 }
-const ilPath = new URL("../../../public/initialList.json", import.meta.url)
-const flPath = new URL("../../../public/filteredList.json", import.meta.url)
-const endPath = new URL("../../../public/targetArticles.json", import.meta.url)
+const ilPath = new URL("./initialList.json", import.meta.url)
+const flPath = new URL("./filteredList.json", import.meta.url)
+const endPath = new URL("./targetArticles.json", import.meta.url)
 
 const keep = (title) => {
   if (BLOCKED.has(title.toLowerCase())) return false
