@@ -247,7 +247,7 @@ aside dl {
       overflow: hidden;
       height: 100%;
 
-      .card-body {
+      .card-content {
         flex: 1;
         overflow-y: auto;
       }
@@ -336,6 +336,7 @@ form {
   .modal-body {
     margin: auto;
     background-color: var(--violet-5);
+    padding: 1rem 2rem;
   }
 }
 
@@ -378,6 +379,7 @@ form {
       border-radius: 8px;
       padding: 1rem;
       box-sizing: border-box;
+      border: 1px solid var(--violet-6);
     }
   }
 
@@ -387,6 +389,8 @@ form {
 
       >div {
         margin-bottom: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid var(--gray-8);
       }
     }
 
@@ -399,6 +403,7 @@ form {
     dt {
       font-size: 12px;
       text-align: left;
+      margin-bottom: 8px;
     }
 
     dd {
@@ -409,22 +414,36 @@ form {
   .vvw-start {
     display: flex;
     flex-wrap: wrap;
+    margin-left: 1rem;
+    border-radius: 8px;
+    border: 1px solid var(--violet-6);
+    height: 100%;
+    box-sizing: border-box;
+    background-color: var(--gray-a2);
 
     article {
       width: 50%;
+
+      p {
+        margin-bottom: 0;
+        padding-inline: 8px;
+        border-bottom: 1px solid var(--gray-8);
+        width: fit-content;
+      }
 
       h3 {
         height: 4em;
         display: flex;
         justify-content: center;
         align-items: center;
+        margin-top: 0;
       }
 
       img {
         aspect-ratio: 1;
-        object-fit: contain;
+        object-fit: cover;
         margin-inline: auto;
-        max-width: 250px;
+        max-width: 300px;
       }
     }
   }
@@ -445,7 +464,7 @@ form {
     display: flex;
     justify-content: space-around;
     gap: 2rem;
-    margin-inline: auto;
+    margin: auto auto 1rem;
     height: min-content;
   }
 
@@ -499,7 +518,7 @@ form {
 
 @media screen and (orientation: landscape) and (max-height: 600px) {
   .game-picker {
-    .card-body {
+    /* .card-content {
       display: grid;
       grid-template-rows: auto 1fr;
       grid-template-columns: 1fr 1fr;
@@ -518,6 +537,15 @@ form {
       .card-body {
         grid-area: body;
       }
+    } */
+
+    .thumb {
+      float: left;
+      max-width: 200px;
+    }
+
+    .card-title {
+      margin-top: 0;
     }
   }
 }

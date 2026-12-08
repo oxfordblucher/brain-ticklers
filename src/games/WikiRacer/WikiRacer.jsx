@@ -101,6 +101,10 @@ export default function WikiRacer() {
         <div className="modal">
           <div className="modal-body">
             <p>{gameState.history.at(-1) === pair.end.title ? `Congratulations, you got there in ${gameState.history.length - 1} steps.` : "Unfortunately, you didn't make it to the finish line."}</p>
+            <div className="vvw-start-btns">
+              <button onClick={() => startGame()} disabled={isPending}>Retry Current Pair</button>
+              <button onClick={() => getNewPair()} disabled={isPending}>Play Another</button>
+            </div>
           </div>
         </div>
       }

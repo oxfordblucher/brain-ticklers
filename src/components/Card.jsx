@@ -2,10 +2,12 @@ export default function Card({meta, image, title, children}) {
   return (
     <article className="card">
       <div className="card-meta"><p>{meta}</p></div>
-      <div className="card-body">
+      <div className="card-content">
         {image && <img className="thumb" src={image} alt="" />}
         {title && <h2 className="card-title">{title}</h2>}
-        {children}
+        <div className="card-body">
+          {children}
+        </div>
       </div>
     </article>
   )

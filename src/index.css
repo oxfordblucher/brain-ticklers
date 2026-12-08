@@ -528,7 +528,7 @@ img {
     width: 100%;
   }
 
-  .card-body {
+  .card-content {
     padding: 1rem;
   }
 }
@@ -556,7 +556,7 @@ table {
     max-width: 66%;
     margin: 2rem auto;
 
-    .card-body {
+    .card-content {
       padding: 2rem;
     }
   }
