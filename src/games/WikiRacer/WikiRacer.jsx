@@ -1,6 +1,7 @@
 import { useOutletContext } from "react-router"
 import { useEffect, useState, useReducer, useTransition } from "react"
 import { fetchArticles, fetchArticleHTML } from "./vvw-script"
+import { GAMESTATES } from "../../../utils/utils.js"
 
 export default function WikiRacer() {
   const { setHud } = useOutletContext()
@@ -11,7 +12,7 @@ export default function WikiRacer() {
   })
   const [content, setContent] = useState()
   const [gameState, setGameState] = useState({
-    active: false,
+    status: GAMESTATES.idle,
     history: [],
     target: "",
     mode: "clicks"
@@ -19,7 +20,6 @@ export default function WikiRacer() {
   const [isPending, startTransition] = useTransition()
 
   useEffect(() => {
-    setHud({ game: "Veni Vidi Wiki" })
     const controller = new AbortController()
     fetchArticles({ signal: controller.signal })
       .then(setPair)
@@ -28,11 +28,12 @@ export default function WikiRacer() {
   }, [])
 
   useEffect(() => {
-    setHud({ game: "Veni Vidi Wiki", status: gameState.active ? "playing" : "inactive", stats: [
+    setHud({ stats: [
+      { label: "Start", value: pair.start.title },
       { label: "Target", value: pair.end.title },
-      { label: "Clicks", value: Math.max(gameState.history.length - 1, 0) }
+      (gameState.mode === "clicks") ? { label: "Clicks", value: Math.max(gameState.history.length - 1, 0) } : { label: "Time", value: 0 }
     ] })
-  }, [gameState.active, gameState.history.length, pair.end.title])
+  }, [gameState.history.length, pair.start.title, pair.end.title])
 
   const getNewPair = () => {
     setError(null);
@@ -62,35 +63,44 @@ export default function WikiRacer() {
   }
 
   const startGame = () => {
-    setGameState(prev => ({ ...prev, active: true }))
+    setGameState(prev => ({ ...prev, status: GAMESTATES.running }))
     getNext(pair.start.title)
   }
 
   const handleClick = (e) => {
     const link = e.target.closest("a[data-title]")
     if (!link || isPending) return
-    if (link?.dataset.title === pair.end.title) 
+    if (link?.dataset.title === pair.end.title) {
+      setGameState(prev => ({ ...prev, status: GAMESTATES.complete, history: [...prev.history, pair.end.title] }))
+    }
     getNext(link.dataset.title)
   }
 
   return (
     <>
-      {gameState.active ?
+      {gameState.status !== GAMESTATES.idle ?
         <div className="reading-panel" dangerouslySetInnerHTML={{ __html: content }} onClick={(e) => handleClick(e)} /> :
         <div className="vvw-start">
           <article>
             <p>Start</p>
-            <h2>{pair.start.title}</h2>
+            <h3><span>{pair.start.title}</span></h3>
             {pair.start.thumb && <img src={pair.start.thumb} />}
           </article>
           <article>
             <p>End</p>
-            <h2>{pair.end.title}</h2>
+            <h3><span>{pair.end.title}</span></h3>
             {pair.end.thumb && <img src={pair.end.thumb} />}
           </article>
           <div className="vvw-start-btns">
             <button onClick={() => startGame()} disabled={isPending}>Play Now</button>
             <button onClick={() => getNewPair()} disabled={isPending}>Another Pair</button>
+          </div>
+        </div>
+      }
+      {gameState.status === GAMESTATES.complete && 
+        <div className="modal">
+          <div className="modal-body">
+            <p>{gameState.history.at(-1) === pair.end.title ? `Congratulations, you got there in ${gameState.history.length - 1} steps.` : "Unfortunately, you didn't make it to the finish line."}</p>
           </div>
         </div>
       }

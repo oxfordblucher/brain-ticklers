@@ -15,7 +15,7 @@ export default function Home() {
         <p>Check back regularly to see our newest offering because we are always adding more!</p>
 
         <Card
-          head="Try out"
+          meta="Try out"
           image={thumbnail}
           title={name}
         >

@@ -74,21 +74,27 @@ export const fetchArticleHTML = async (title) => {
     if (!res.ok) return res
     const html = new DOMParser().parseFromString(res.data, 'text/html')
 
-    html.querySelectorAll("sup.mw-ref, .mw-references-wrap, .mw-empty-elt, .navbox, .metadata, .hatnote, style, link").forEach((el) => el.remove())
+    html.querySelectorAll("sup.mw-ref, .mw-references-wrap, .mw-empty-elt, .navbox, .metadata, style, link").forEach((el) => el.remove())
     html.querySelectorAll("h2[id]").forEach(h => {
       if (JUNK.has(h.id)) h.closest("section")?.remove()
+    })
+    html.querySelectorAll("[style]").forEach(el => {
+      if (el.style.display === "none") { 
+        el.remove() 
+      } else {
+        el.removeAttribute('style')
+      }      
     })
     html.querySelectorAll("a").forEach(a => {
       const href = a.getAttribute("href") ?? ""
       const aTitle = a.getAttribute("title") ?? null
-      const prefix = (aTitle?.indexOf(":")) ? aTitle.split(":")[0].replace(" ", "_").toLowerCase() : ""
-      const isArticle = a.getAttribute("rel") === "mw:WikiLink" && href.startsWith("./") && !a.classList.contains("new") && !NAMESPACES.has(prefix) && aTitle
+      const prefix = (aTitle?.includes(":")) ? aTitle.split(":")[0].replaceAll(" ", "_").toLowerCase() : ""
+      const isArticle = aTitle && a.getAttribute("rel") === "mw:WikiLink" && href.startsWith("./") && !a.classList.contains("new") && !NAMESPACES.has(prefix)
 
       if (isArticle) {
         a.dataset.title = aTitle
       } else {
-        a.dataset.prefix = prefix
-        a.setAttribute("disabled", true)
+        a.setAttribute("aria-disabled", true)
       }
       a.removeAttribute("href")
     })

@@ -49,3 +49,9 @@ export const safeFetch = async (url, params = {}, {
 
   return lastErr
 }
+
+export const GAMESTATES = Object.freeze({
+  idle: 'idle',
+  running: 'running',
+  complete: 'complete'
+})

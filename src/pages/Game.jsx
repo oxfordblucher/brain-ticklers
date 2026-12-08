@@ -5,7 +5,6 @@ import { useState } from 'react';
 export default function Game() {
   const [hud, setHud] = useState({
     game: "",
-    status: "",
     stats: []
   })
   const isGameIndex = useMatch({path: "/games", end: true}) !== null

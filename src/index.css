@@ -433,7 +433,7 @@ h2,
 h3,
 p,
 li {
-  max-width: 75ch;
+  max-width: 780px;
   margin-inline: auto;
 }
 
@@ -512,7 +512,7 @@ img {
   overflow: hidden;
   min-height: 0px;
 
-  .card-header {
+  .card-meta {
     height: 2rem;
     background-color: var(--gray-3);
     padding: 8px;
@@ -529,7 +529,7 @@ img {
   }
 
   .card-body {
-    padding: 2rem;
+    padding: 1rem;
   }
 }
 
@@ -546,9 +546,18 @@ img {
   margin-block: 0;
 }
 
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
 @media screen and (min-width: 720px) {
   .card {
     max-width: 66%;
     margin: 2rem auto;
+
+    .card-body {
+      padding: 2rem;
+    }
   }
 }
