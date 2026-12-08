@@ -29,10 +29,6 @@ nav {
     padding: 0;
     margin: 0;
     line-height: 1;
-
-    svg {
-      margin-top: 3px;
-    }
   }
 
   ul {
@@ -58,6 +54,7 @@ nav {
 main {
   display: flex;
   width: 100%;
+  box-sizing: border-box;
 
   button,
   .btn:not(.transparent) {
@@ -101,6 +98,10 @@ dl {
   margin-bottom: 2rem;
   border-collapse: collapse;
   gap: 2rem;
+
+  .card {
+    margin-block: 0;
+  }
 
   >div {
     flex: 0 0 100%;
@@ -150,10 +151,49 @@ dl {
   }
 }
 
-.game-interface {
-  flex: 1 0 0;
+.page-layout {
+  flex-direction: column;
+}
+
+.app-interface {
+  padding-inline: var(--padding-app);
+  height: var(--app-height);
+}
+
+.game-board {
   display: flex;
-  padding-inline: var(--padding-ct)
+  flex: 1;
+  min-width: 0;
+  margin-right: -1rem;
+}
+
+.game-picker {
+  display: flex;
+  flex-direction: column;
+
+  dl {
+    margin: 0;
+    flex: 1;
+    min-height: 0;
+    padding-bottom: 1rem;
+    flex-wrap: nowrap;
+
+    article.card {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      max-height: calc(var(--app-height) - 34px);
+
+      > * {
+        min-height: 0;
+      }
+
+      .card-body {
+        flex: 1;
+        overflow-y: auto;
+      }
+    }
+  }
 }
 
 footer {
@@ -251,7 +291,6 @@ form {
 
   .game-board {
     flex: 1 0 0;
-    padding-block: 2rem;
   }
 
   .vvw-start {

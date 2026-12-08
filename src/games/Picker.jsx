@@ -6,9 +6,9 @@ export default function Picker() {
 
   return (
     <>
-    <div>
+    <div className="game-picker">
       <h2>Select a game</h2>
-      <dl>
+      <dl className="my-0">
       {Object.entries(gamesList).map(([slug, {name, description, genre, thumbnail}]) => (
         <Card key={slug} head={genre} title={name} image={thumbnail} >
           <p>{description}</p>
