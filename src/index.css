@@ -407,8 +407,10 @@
 :root {
   --sans: "Playpen Sans", cursive;
   --padding-ct: max(5vw, (100vw - 1366px)/2);
+  --padding-app: max(1rem, (100vw - 1366px)/2);
   --gap: 1rem;
   --font: 18px/1.5 var(--sans);
+  --app-height: calc(100dvh - 33px);
 }
 
 #root {
@@ -508,6 +510,7 @@ img {
   background-color: var(--gray-1);
   box-shadow: 0 3px 0 color-mix(var(--gray-6), var(--shade-dark));
   overflow: hidden;
+  min-height: 0px;
 
   .card-header {
     height: 2rem;
@@ -537,6 +540,10 @@ img {
 
 .container {
   padding: 2rem var(--padding-ct);
+}
+
+.my-0 {
+  margin-block: 0;
 }
 
 @media screen and (min-width: 720px) {

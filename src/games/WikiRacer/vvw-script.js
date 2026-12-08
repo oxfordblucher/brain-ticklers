@@ -1,4 +1,5 @@
-// import targetArticles from "./targetArticles.json" 
+// import targetArticles from "./targetArticles.json"
+import { safeFetch, NAMESPACES } from "../../../utils/utils.js"
 
 export const fetchStart = async () => {
   const url = "https://en.wikipedia.org/w/api.php"
@@ -11,73 +12,50 @@ export const fetchStart = async () => {
     grnnamespace: "0",
     grnlimit: "1",
     grnfilterredir: "nonredirects",
-    grnminsize: "15000",
-    prop: "pageimages|categories",
+    grnminsize: "20000",
+    prop: "pageimages|pageprops",
     piprop: "thumbnail",
     pithumbsize: "330",
-    clshow: "!hidden"
+    ppprop: "wikibase_item"
   }
 
   try {
-    const searchParams = new URLSearchParams(params)
-    const res = await fetch(`${url}?${searchParams}`)
+    const res = await safeFetch(url, params)
     if (!res.ok) {
-      throw new Error(`HTTP ${res.status}: ${await res.text()}`)
+      return res
     }
-    const data = await res.json()
-    if (data.error) {
-      throw new Error(data.error.info)
+    if (res.data.error) {
+      return { ok: false, status: res.status ?? null, message: res.data.error.info }
     }
-    return {success: true, data: data}
+    const start = res.data.query?.pages?.[0]
+    if (!start) return { ok: false, status: null, message: "No page in response" }
+    return { ok: true, data: start }
   } catch (err) {
-    return {success: false, error: err}
+    return { success: false, error: err }
   }
 }
 
-export const fetchTarget = () => {
-  const max = targetArticles.length
-  const rand = Math.floor(Math.random() * max)
-  return targetArticles[rand]
+export const fetchTarget = async () => {
+  // if (targetArticles && targetArticles?.length) {
+  //   const rand = Math.floor(Math.random() * targetArticles.length)
+  //   return { ok: true, data: targetArticles[rand] }
+  // }
+  return fetchStart()
 }
 
 export const fetchArticles = async () => {
-  let url = "https://en.wikipedia.org/w/api.php"
-  const params = {
-    action: "query",
-    format: "json",
-    formatversion: "2",
-    generator: "random",
-    grnnamespace: "0",
-    grnlimit: "2",
-    grnfilterredir: "nonredirects",
-    grnminsize: "15000",
-    prop: "pageimages",
-    piprop: "thumbnail",
-    pilimit: "max",
-    pithumbsize: "330",
-  }
-  url = url + "?origin=*"
-
-  Object.keys(params).forEach((key) => {
-    url += `&${key}=${params[key]}`
-  })
-
   try {
-    const res = await fetch(url)
-    if (!res.ok) {
-      throw new Error(`HTTP error: ${res.status}`)
-    }
-    const data = await res.json()
-    if (data.error) {
-      throw new Error(data.error.info)
-    }
-    const articles = data['query']['pages'] || []
-    
-    const toCard = p => ({ title: p.title, thumb: p.thumbnail?.source ?? null})
+    const start = await fetchStart()
+    const end = await fetchTarget()
+
+    console.log(start)
+    console.log(end)
+
+    const toCard = p => ({ title: p.title, thumb: p.thumbnail?.source ?? null })
 
     return {
-      start: toCard(articles[0]),
-      end: toCard(articles[1])
+      start: toCard(start.data),
+      end: toCard(end.data)
     }
   } catch (err) {
     return {
@@ -88,12 +66,35 @@ export const fetchArticles = async () => {
 }
 
 export const fetchArticleHTML = async (title) => {
-  let url = `https://wikipedia.org/w/rest.php/v1/page/${encodeURIComponent(title)}/html`
-  const res = await fetch(url, {
-    headers: {
-      "Api-User-Agent": "Veni Vidi Wiki/1.0 (https://oxfordblucher.github.io)"
-    }
-  })
-  const html = await res.text()
-  return html
+  const JUNK = new Set(["References", "Notes", "Citations", "Footnotes", "Sources", "Bibliography", "Further_reading", "External_links"])
+
+  let url = `https://en.wikipedia.org/w/rest.php/v1/page/${encodeURIComponent(title)}/html`
+  try {
+    const res = await safeFetch(url, null, { parse: "text" })
+    if (!res.ok) return res
+    const html = new DOMParser().parseFromString(res.data, 'text/html')
+
+    html.querySelectorAll("sup.mw-ref, .mw-references-wrap, .mw-empty-elt, .navbox, .metadata, .hatnote, style, link").forEach((el) => el.remove())
+    html.querySelectorAll("h2[id]").forEach(h => {
+      if (JUNK.has(h.id)) h.closest("section")?.remove()
+    })
+    html.querySelectorAll("a").forEach(a => {
+      const href = a.getAttribute("href") ?? ""
+      const aTitle = a.getAttribute("title") ?? null
+      const prefix = (aTitle?.indexOf(":")) ? aTitle.split(":")[0].replace(" ", "_").toLowerCase() : ""
+      const isArticle = a.getAttribute("rel") === "mw:WikiLink" && href.startsWith("./") && !a.classList.contains("new") && !NAMESPACES.has(prefix) && aTitle
+
+      if (isArticle) {
+        a.dataset.title = aTitle
+      } else {
+        a.dataset.prefix = prefix
+        a.setAttribute("disabled", true)
+      }
+      a.removeAttribute("href")
+    })
+
+    return { ok: true, title: html.title, html: html.body.innerHTML }
+  } catch (err) {
+    return { ok: false, err: err }
+  }
 }

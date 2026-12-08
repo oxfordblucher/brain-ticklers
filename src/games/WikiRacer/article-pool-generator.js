@@ -1,10 +1,9 @@
 import { writeFile, readFile, rename } from 'node:fs/promises'
 import { setTimeout as sleep } from 'node:timers/promises'
-import { safeFetch } from '../../../utils/utils.js'
+import { safeFetch, NAMESPACES } from '../../../utils/utils.js'
 import { fileURLToPath } from 'node:url'
 
 const BLOCKED = new Set(['main_page', 'sex', '.xxx', 'rule_34', 'sexual_intercourse', 'human_penis', '.xyz'])
-const NAMESPACES = new Set(['talk', 'user', 'user_talk', 'project', 'wikipedia', 'project_talk', 'wikipedia_talk', 'file', 'file_talk', 'mediawiki', 'mediawiki_talk', 'template', 'template_talk', 'help', 'help_talk', 'category', 'category_talk', 'portal', 'portal_talk', 'draft', 'draft_talk', 'mos_talk', 'timedtext', 'timedtext_talk', 'module', 'module_talk', 'event', 'event_talk', 'media', 'special', 'wp', 'wt', 'image', 'image_talk', 'tm'])
 const TITLE_STARTS = new Set(['list', 'lists'])
 const ACTION_PARAMS = {
   action: 'query',
@@ -30,6 +29,8 @@ const chunk = (arr, size) => {
   return chunk
 }
 
+// Pulls top 1000 articles from the previous month by pageviews from desktop user-agents
+// Filters out more mature topics and non-standard articles via keep() 
 const fetchPopularList = async () => {
   const today = new Date()
   let month = today.getMonth() || 12
@@ -37,10 +38,9 @@ const fetchPopularList = async () => {
 
   while (true) {
     const url = `https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia.org/desktop/${year}/${String(month).padStart(2, 0)}/all-days`
-    const res = await safeFetch(url, null, false)
+    const res = await safeFetch(url, null, { in_app: false })
     if (res.ok) {
-      const data = await res.json()
-      const rawList = data.items[0].articles
+      const rawList = res.data?.items[0].articles || []
       return rawList.filter((x) => keep(x.article)).map((x) => x.article)
     } else {
       if (res.status === 404) {
@@ -58,6 +58,8 @@ const fetchPopularList = async () => {
   }
 }
 
+// Filters top 1000 list to only keep articles with at least 100 backlinks
+// Target articles need to be relatively well-known and a sizeable number of paths leading to it
 const filterList = async (titles) => {
   const finalList = []
   const url = "https://en.wikipedia.org/w/api.php"
@@ -71,10 +73,8 @@ const filterList = async (titles) => {
 
   for (const title of titles) {
     const searchParams = new URLSearchParams({...params, titles: title})
-    const res = await safeFetch(url, searchParams, false)
-    const data = await res.json()
-    console.log(data)
-    if (data.continue) {
+    const res = await safeFetch(url, searchParams, { in_app: false })
+    if (res.data?.continue) {
       finalList.push(data.query.pages[0].title)
     }
     await sleep(500)
@@ -89,15 +89,16 @@ const fetchThumbnails = async (titles) => {
   const params = {
     ...ACTION_PARAMS,
     redirects: '1',
-    prop: "pageimages",
+    prop: "pageimages|pageprops",
     piprop: "thumbnail",
     pilimit: "max",
-    pithumbsize: "330"
+    pithumbsize: "330",
+    ppprop: "wikibase_item"
   }
 
   for (const batch of chunk(titles, 50)) {
     const searchParams = new URLSearchParams({ ...params, titles: batch.join("|") })
-    const res = await safeFetch(url, searchParams, false)
+    const res = await safeFetch(url, searchParams, { in_app: false })
     const data = await res.json()
 
     for (const page of data.query?.pages || []) {
@@ -125,4 +126,4 @@ const cached = async (filepath, compute) => {
 
 const top1000 = await cached(fileURLToPath(ilPath), () => fetchPopularList())
 const filtered = await cached(fileURLToPath(flPath), () => filterList(top1000))
-// await cached(endPath, () => fetchThumbnails())
+await cached(endPath, () => fetchThumbnails())
