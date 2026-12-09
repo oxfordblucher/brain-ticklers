@@ -407,7 +407,7 @@
 :root {
   --sans: "Playpen Sans", cursive;
   --padding-ct: max(5vw, (100vw - 1366px)/2);
-  --padding-app: max(1rem, (100vw - 1366px)/2);
+  --padding-app: max(2rem, (100vw - 1366px)/2);
   --gap: 1rem;
   --font: 18px/1.5 var(--sans);
   --app-height: calc(100dvh - 33px);
@@ -464,7 +464,7 @@ button,
   display: block;
   color: var(--violet-contrast);
   cursor: pointer;
-  margin: 1rem auto;
+  margin: 0 auto 1.5rem;
   font-weight: 500;
 
   &:hover,

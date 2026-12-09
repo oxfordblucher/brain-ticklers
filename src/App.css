@@ -9,6 +9,10 @@
   height: 32px;
   border-bottom: 1px solid var(--gray-6);
   font-size: 1rem;
+
+  a {
+    text-decoration: none;
+  }
 }
 
 .site-title {
@@ -164,24 +168,44 @@ aside dl {
   }
 }
 
-.game-board {
-  flex: 1;
-  min-width: 0;
-  padding-right: 0.75rem;
+.overflow-y {
   overflow-y: auto;
+  padding-right: 0.75rem;
+  max-height: 100%;
 
   &::-webkit-scrollbar {
     width: 10px;
   }
 
   &::-webkit-scrollbar-track {
-    border-radius: 8px;
-    background-color: var(--gray-4);
+    background-color: var(--gray-6);
   }
 
   &::-webkit-scrollbar-thumb {
-    border-radius: 8px;
-    background-color: var(--gray-12);
+    background-color: var(--gray-9);
+  }
+}
+
+.overflow-y:hover {
+  --fix: ;
+
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--gray-11);
+  }
+}
+
+.game-board {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+
+.vvw-start {
+  img {
+    aspect-ratio: 1;
+    object-fit: contain;
+    max-width: 250px;
+    margin-inline: auto;
   }
 }
 
@@ -190,8 +214,19 @@ aside dl {
   padding: 1rem;
   background-color: var(--violet-3);
   border-radius: 8px;
-  min-height: 100%;
-  overflow: hidden;
+
+  &::-webkit-scrollbar-track {
+    border-radius: 8px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 8px;
+  }
+
+  .reading-panel-inner {
+    min-height: 100%;
+    overflow: hidden;
+  }
 
   a[disabled] {
     color: var(--gray-12);
@@ -225,6 +260,10 @@ aside dl {
     border-bottom: 1px solid var(--violet-11);
     display: flow-root;
   }
+
+  .table-wrapper {
+    overflow-x: auto;
+  }
 }
 
 .game-picker {
@@ -249,7 +288,6 @@ aside dl {
 
       .card-content {
         flex: 1;
-        overflow-y: auto;
       }
 
       img {
@@ -338,6 +376,24 @@ form {
     background-color: var(--violet-5);
     padding: 1rem 2rem;
   }
+}
+
+div[data-str] {
+  position: relative;
+  width: fit-content;
+  margin-inline: auto;
+  color: #111;
+}
+
+div[data-str]::before {
+  content: attr(data-str);
+  display: block;
+  position: absolute;
+  top: 46%;
+  left: 51%;
+  transform: translate(-50%, -50%) rotate(15deg);
+  font-size: 75px;
+  font-weight: 700;
 }
 
 @media screen and (min-width: 720px) {
@@ -432,18 +488,11 @@ form {
       }
 
       h3 {
-        height: 4em;
+        height: 3em;
         display: flex;
         justify-content: center;
         align-items: center;
         margin-top: 0;
-      }
-
-      img {
-        aspect-ratio: 1;
-        object-fit: cover;
-        margin-inline: auto;
-        max-width: 300px;
       }
     }
   }
@@ -453,19 +502,23 @@ form {
 
     table.infobox,
     table.sidebar,
-    table.floatright {
+    .floatright {
       float: right;
       width: 45%;
       margin: 0 0 1rem 2rem;
     }
   }
 
-  .vvw-start-btns {
+  .btn-row {
     display: flex;
     justify-content: space-around;
     gap: 2rem;
-    margin: auto auto 1rem;
+    margin: auto auto 0;
     height: min-content;
+
+    &:last-child {
+      margin-bottom: 1rem;
+    }
   }
 
   footer {
@@ -518,34 +571,18 @@ form {
 
 @media screen and (orientation: landscape) and (max-height: 600px) {
   .game-picker {
-    /* .card-content {
-      display: grid;
-      grid-template-rows: auto 1fr;
-      grid-template-columns: 1fr 1fr;
-      grid-template-areas:
-        "thumb title"
-        "body body";
-
-      .thumb {
-        grid-area: thumb;
-      }
-
-      h2 {
-        grid-area: title;
-      }
-
-      .card-body {
-        grid-area: body;
-      }
-    } */
-
     .thumb {
       float: left;
       max-width: 200px;
+      margin: 0 12px 12px 0;
     }
 
     .card-title {
       margin-top: 0;
+    }
+
+    .card-content {
+      padding: 1rem 1.5rem 0 1rem;
     }
   }
 }

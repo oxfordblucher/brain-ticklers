@@ -15,7 +15,7 @@ export const fetchStart = async () => {
     grnminsize: "20000",
     prop: "pageimages|pageprops",
     piprop: "thumbnail",
-    pithumbsize: "330",
+    pithumbsize: "250",
     ppprop: "wikibase_item"
   }
 
@@ -84,6 +84,14 @@ export const fetchArticleHTML = async (title) => {
       } else {
         el.removeAttribute('style')
       }      
+    })
+    html.querySelectorAll("table").forEach(t => {
+      if (!t.classList.contains("floatright") && !t.classList.contains("infobox")) {
+        const wrapper = html.createElement("div")
+        wrapper.className = "table-wrapper"
+        t.before(wrapper)
+        wrapper.append(t)
+      }
     })
     html.querySelectorAll("a").forEach(a => {
       const href = a.getAttribute("href") ?? ""
