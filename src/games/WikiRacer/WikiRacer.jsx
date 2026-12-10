@@ -1,6 +1,6 @@
 import { useOutletContext, useSearchParams } from "react-router"
 import { useEffect, useState, useRef, useTransition } from "react"
-import { fetchArticles, fetchArticleHTML } from "./vvw-script"
+import { fetchPair, fetchArticleHTML } from "./vvw-script"
 import { GAMESTATES, encodeString, decodeString } from "../../../utils/utils.js"
 import placeholder from "../../assets/puzzle-piece.webp"
 
@@ -20,12 +20,24 @@ export default function WikiRacer() {
 
   useEffect(() => {
     setHud({ stats: [{ label: "Start", value: "" }, { label: "Target", value: "" }] })
+    try {
+      const decoded = decodeString(searchParams.get("pair"))
+      if (decoded && decoded.length < 2) throw new Error('Invalid query string')
+      setPair({
+        start: {title: decoded[0]},
+        end: {title: decoded[1]}
+      })
+      return
+    } catch (err) {
+      console.log(err)
+    }
+
     const controller = new AbortController()
-    fetchArticles({ signal: controller.signal })
+    fetchPair({ signal: controller.signal })
       .then((res) => {
         setPair(res)
         console.log(res)
-        const encoded = encodeString([res.start.title, res.end.title])
+        const encoded = encodeString(res)
         console.log(`encoded: ${encoded}`)
         console.log(`decoded: ${decodeString(encoded)}`)
       })
@@ -49,7 +61,7 @@ export default function WikiRacer() {
     setError(null);
     startTransition(async () => {
       try {
-        const next = await fetchArticles()
+        const next = await fetchPair()
         startTransition(() => setPair(next))
       } catch (err) {
         setError(err)
@@ -64,6 +76,7 @@ export default function WikiRacer() {
         if (!next.ok) throw new Error(`${next.err}`)
         startTransition(() => {
           setContent(next.html)
+          panelRef.current.scrollTop = 0
           setGameState(prev => ({ ...prev, history: [...prev.history, next.title], status: (next.title === pair.end.title) ? GAMESTATES.complete : GAMESTATES.running }))
         })
       } catch (err) {
@@ -75,7 +88,7 @@ export default function WikiRacer() {
 
   const startGame = () => {
     setError(null)
-    setGameState(prev => ({ ...prev, status: GAMESTATES.running }))
+    setGameState(prev => ({ ...prev, history: [], status: GAMESTATES.running }))
     getNext(pair.start.title)
   }
 
@@ -96,14 +109,14 @@ export default function WikiRacer() {
             <p>Start</p>
             <h3><span>{pair?.start.title}</span></h3>
             <div data-str={pair && !pair.start.thumb ? pair.start.title[0] : undefined}>
-              <img alt=""  src={pair?.start.thumb || placeholder} />
+              <img alt="" src={pair?.start.thumb || placeholder} />
             </div>
           </article>
           <article>
             <p>End</p>
             <h3><span>{pair?.end.title}</span></h3>
             <div data-str={pair && !pair.end.thumb ? pair.end.title[0] : undefined}>
-              <img alt=""  src={pair?.end.thumb || placeholder} />
+              <img alt="" src={pair?.end.thumb || placeholder} />
             </div>
           </article>
           <div className="btn-row">

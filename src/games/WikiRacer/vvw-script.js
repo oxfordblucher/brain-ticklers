@@ -1,71 +1,62 @@
-// import targetArticles from "./targetArticles.json"
+import targetArticles from "./filteredList.json"
 import { safeFetch, NAMESPACES } from "../../../utils/utils.js"
 
-export const fetchStart = async () => {
+export const fetchArticleMeta = async (titles, limit = 1) => {
   const url = "https://en.wikipedia.org/w/api.php"
   const params = {
     origin: "*",
     action: "query",
     format: "json",
     formatversion: "2",
-    generator: "random",
-    grnnamespace: "0",
-    grnlimit: "1",
-    grnfilterredir: "nonredirects",
-    grnminsize: "20000",
-    prop: "pageimages|pageprops",
+    prop: "pageimages",
     piprop: "thumbnail",
-    pithumbsize: "250",
-    ppprop: "wikibase_item"
+    pithumbsize: "250"
   }
 
-  try {
-    const res = await safeFetch(url, params)
-    if (!res.ok) {
-      return res
-    }
-    if (res.data.error) {
-      return { ok: false, status: res.status ?? null, message: res.data.error.info }
-    }
-    const start = res.data.query?.pages?.[0]
-    if (!start) return { ok: false, status: null, message: "No page in response" }
-    return { ok: true, data: start }
-  } catch (err) {
-    return { success: false, error: err }
+  if (titles) {
+    params.titles = Array.isArray(titles) ? titles.join("|") : titles
+  } else {
+    params.generator = "random"
+    params.grnnamespace = "0"
+    params.grnlimit = limit
+    params.grnfilterredir = "nonredirects"
+    params.grnminsize = 20000
   }
+
+  const res = await safeFetch(url, params)
+  if (!res.ok) {
+    return res
+  }
+  if (res.data.error) throw new Error(`Wikimedia Action API error: ${res.data.error}`)
+  const pages = res.data.query?.pages || []
+
+  if (!pages.length) throw new Error('No articles found')
+  return pages
 }
 
-export const fetchTarget = async () => {
-  // if (targetArticles && targetArticles?.length) {
-  //   const rand = Math.floor(Math.random() * targetArticles.length)
-  //   return { ok: true, data: targetArticles[rand] }
-  // }
-  return fetchStart()
-}
+export const fetchPair = async (titles = null, challenge = false) => {
+  let res
 
-export const fetchArticles = async () => {
-  try {
-    const start = await fetchStart()
-    const end = await fetchTarget()
-
-    console.log(start)
-    console.log(end)
-
-    const toCard = p => ({ title: p.title, thumb: p.thumbnail?.source ?? null })
-
-    return {
-      start: toCard(start.data),
-      end: toCard(end.data)
+  if (titles && titles.length >= 2) {
+    res = await fetchArticleMeta([titles[0], titles[1]])
+  } else {
+    if (!challenge && targetArticles?.length) {
+      res = await fetchArticleMeta(null)
+    } else {
+      res = await fetchArticleMeta(null, 2)
     }
-  } catch (err) {
-    return {
-      success: false,
-      error: err
-    }
+  }
+
+  const toCard = p => ({ title: p.title, thumb: p.thumbnail?.source ?? null })
+
+  return {
+    data: res,
+    start: toCard(res[0]),
+    end: res[1] ? toCard(res[1]) : {title: targetArticles[Math.floor(Math.random() * targetArticles.length)]}
   }
 }
 
-export const fetchArticleHTML = async (title) => {
+export const fetchArticleHTML = async (title, challenge = false) => {
   const JUNK = new Set(["References", "Notes", "Citations", "Footnotes", "Sources", "Bibliography", "Further_reading", "External_links"])
 
   let url = `https://en.wikipedia.org/w/rest.php/v1/page/${encodeURIComponent(title)}/html`
@@ -79,11 +70,11 @@ export const fetchArticleHTML = async (title) => {
       if (JUNK.has(h.id)) h.closest("section")?.remove()
     })
     html.querySelectorAll("[style]").forEach(el => {
-      if (el.style.display === "none") { 
-        el.remove() 
+      if (el.style.display === "none") {
+        el.remove()
       } else {
         if (!el.style.width) el.removeAttribute('style')
-      }      
+      }
     })
     html.querySelectorAll("table").forEach(t => {
       if (!t.classList.contains("floatright") && !t.classList.contains("infobox") && !t.classList.contains("sidebar")) {
