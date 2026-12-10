@@ -82,11 +82,11 @@ export const fetchArticleHTML = async (title) => {
       if (el.style.display === "none") { 
         el.remove() 
       } else {
-        el.removeAttribute('style')
+        if (!el.style.width) el.removeAttribute('style')
       }      
     })
     html.querySelectorAll("table").forEach(t => {
-      if (!t.classList.contains("floatright") && !t.classList.contains("infobox")) {
+      if (!t.classList.contains("floatright") && !t.classList.contains("infobox") && !t.classList.contains("sidebar")) {
         const wrapper = html.createElement("div")
         wrapper.className = "table-wrapper"
         t.before(wrapper)

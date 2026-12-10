@@ -20,7 +20,7 @@ export default function Home() {
           title={name}
         >
           <p>{description}</p>
-          <Link to={`/games/${slug}`} className="btn">Play</Link>
+          <Link to={`/games/${slug}`} className="tile btn">Play</Link>
         </Card>
       </div>
     </>

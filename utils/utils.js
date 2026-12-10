@@ -55,3 +55,16 @@ export const GAMESTATES = Object.freeze({
   running: 'running',
   complete: 'complete'
 })
+
+const utf8decoder = new TextDecoder()
+const utf8encoder = new TextEncoder()
+
+export const decodeString = (str) => {
+  const decoded = Uint8Array.fromBase64(str, { alphabet: "base64url" })
+  return JSON.parse(utf8decoder.decode(decoded))
+}
+
+export const encodeString = (str) => {
+  const encoded = utf8encoder.encode(JSON.stringify(str))
+  return encoded.toBase64({ alphabet: "base64url" })
+}

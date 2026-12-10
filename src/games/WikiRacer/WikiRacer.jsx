@@ -1,32 +1,36 @@
-import { useOutletContext } from "react-router"
+import { useOutletContext, useSearchParams } from "react-router"
 import { useEffect, useState, useRef, useTransition } from "react"
 import { fetchArticles, fetchArticleHTML } from "./vvw-script"
-import { GAMESTATES } from "../../../utils/utils.js"
+import { GAMESTATES, encodeString, decodeString } from "../../../utils/utils.js"
 import placeholder from "../../assets/puzzle-piece.webp"
 
 export default function WikiRacer() {
   const { setHud } = useOutletContext()
   const panelRef = useRef()
   const [error, setError] = useState(null)
-  const [pair, setPair] = useState({
-    start: { title: "", thumb: null },
-    end: { title: "", thumb: null }
-  })
-  const [content, setContent] = useState()
+  const [pair, setPair] = useState(null)
+  const [content, setContent] = useState(null)
   const [gameState, setGameState] = useState({
     status: GAMESTATES.idle,
     history: [],
-    target: "",
     mode: "clicks"
   })
   const [isPending, startTransition] = useTransition()
+  const [searchParams, setSearchParams] = useSearchParams()
 
   useEffect(() => {
     setHud({ stats: [{ label: "Start", value: "" }, { label: "Target", value: "" }] })
     const controller = new AbortController()
     fetchArticles({ signal: controller.signal })
-      .then(setPair)
-      .catch(err => { if (err.name !== 'AbortError') setError(err) })
+      .then((res) => {
+        setPair(res)
+        console.log(res)
+        const encoded = encodeString([res.start.title, res.end.title])
+        console.log(`encoded: ${encoded}`)
+        console.log(`decoded: ${decodeString(encoded)}`)
+      })
+      .catch(err => { if (err.name !== 'AbortError') setError(err); console.log(err) })
+
     return () => controller.abort()
   }, [])
 
@@ -34,12 +38,12 @@ export default function WikiRacer() {
     if (gameState.status !== GAMESTATES.running) return
     setHud({
       stats: [
-        { label: "Start", value: pair.start.title },
-        { label: "Target", value: pair.end.title },
+        { label: "Start", value: pair?.start.title },
+        { label: "Target", value: pair?.end.title },
         (gameState.mode === "clicks") ? { label: "Clicks", value: Math.max(gameState.history.length - 1, 0) } : { label: "Time", value: 0 }
       ]
     })
-  }, [gameState.history.length, gameState.status, pair.start.title, pair.end.title])
+  }, [gameState.history.length, gameState.status, pair?.start.title, pair?.end.title])
 
   const getNewPair = () => {
     setError(null);
@@ -63,6 +67,7 @@ export default function WikiRacer() {
           setGameState(prev => ({ ...prev, history: [...prev.history, next.title], status: (next.title === pair.end.title) ? GAMESTATES.complete : GAMESTATES.running }))
         })
       } catch (err) {
+        console.log(err)
         setError(err)
       }
     })
@@ -89,21 +94,21 @@ export default function WikiRacer() {
         <div className="vvw-start">
           <article>
             <p>Start</p>
-            <h3><span>{pair.start.title}</span></h3>
-            <div data-str={!pair.start.thumb ? pair.start.title[0] : undefined}>
-              <img alt=""  src={pair.start.thumb ?? placeholder} />
+            <h3><span>{pair?.start.title}</span></h3>
+            <div data-str={pair && !pair.start.thumb ? pair.start.title[0] : undefined}>
+              <img alt=""  src={pair?.start.thumb || placeholder} />
             </div>
           </article>
           <article>
             <p>End</p>
-            <h3><span>{pair.end.title}</span></h3>
-            <div data-str={!pair.end.thumb ? pair.end.title[0] : undefined}>
-              <img alt=""  src={pair.end.thumb ?? placeholder} />
+            <h3><span>{pair?.end.title}</span></h3>
+            <div data-str={pair && !pair.end.thumb ? pair.end.title[0] : undefined}>
+              <img alt=""  src={pair?.end.thumb || placeholder} />
             </div>
           </article>
           <div className="btn-row">
-            <button onClick={() => startGame()} disabled={isPending}>Play Now</button>
-            <button onClick={() => getNewPair()} disabled={isPending}>Another Pair</button>
+            <button className="tile" onClick={() => startGame()} disabled={isPending}>Play Now</button>
+            <button className="tile" onClick={() => getNewPair()} disabled={isPending}>Another Pair</button>
           </div>
         </div>
       }
@@ -112,8 +117,8 @@ export default function WikiRacer() {
           <div className="modal-body">
             <p>{gameState.history.at(-1) === pair.end.title ? `Congratulations, you got there in ${gameState.history.length - 1} steps.` : "Unfortunately, you didn't make it to the finish line."}</p>
             <div className="btn-row">
-              <button onClick={() => startGame()} disabled={isPending}>Retry Current Pair</button>
-              <button onClick={() => getNewPair()} disabled={isPending}>Play Another</button>
+              <button className="tile" onClick={() => startGame()} disabled={isPending}>Retry Current Pair</button>
+              <button className="tile" onClick={() => getNewPair()} disabled={isPending}>Play Another</button>
             </div>
           </div>
         </div>
