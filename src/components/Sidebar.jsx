@@ -9,6 +9,10 @@ export default function Sidebar({shown, hud}) {
           </div>
         ))}
       </dl>
+      <div className="buttons">
+        <button className="tile">Reset</button>
+        <button className="tile">Resign</button>
+      </div>
     </aside> :
     <div className="gradient"></div>
   )

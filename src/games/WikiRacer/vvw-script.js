@@ -50,7 +50,6 @@ export const fetchPair = async (titles = null, challenge = false) => {
   const toCard = p => ({ title: p.title, thumb: p.thumbnail?.source ?? null })
 
   return {
-    data: res,
     start: toCard(res[0]),
     end: res[1] ? toCard(res[1]) : {title: targetArticles[Math.floor(Math.random() * targetArticles.length)]}
   }

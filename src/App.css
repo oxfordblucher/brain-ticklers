@@ -115,6 +115,8 @@
 
       @media screen and (width >=720px) {
         position: static;
+        display: flex;
+        flex-direction: column;
         flex: 1 0 0;
         max-width: 150px;
         background-color: var(--violet-3);
@@ -202,6 +204,10 @@
 
       dd {
         text-align: right;
+      }
+
+      .buttons {
+        margin-top: auto;
       }
     }
   }
@@ -374,7 +380,7 @@
 
     @media screen and (width >=1280px) {
       >* {
-        transform: scale(1.25);
+        transform: scale(1.2);
       }
     }
   }
@@ -398,7 +404,9 @@
   }
 
   .tile {
-    --edge: color-mix(in srgb, var(--violet-9), var(--shade-darker));
+    --bg-btn: var(--violet-9);
+    --edge: color-mix(in srgb, var(--bg-btn), var(--shade-darker));
+    background-color: var(--bg-btn);
     box-shadow: 0 6px 0 var(--edge);
     transition: transform .12s ease-out, box-shadow .12s ease-out;
 
@@ -406,14 +414,18 @@
     &:focus-visible {
       transform: translateY(-3px);
       box-shadow: 0 9px 0 var(--edge);
-      background-color: var(--violet-9);
+      background-color: var(--bg-btn);
     }
 
     &:active {
-      background-color: var(--violet-9);
+      background-color: var(--bg-btn);
       transform: translateY(6px) scale(0.99);
       box-shadow: 0 0 0 var(--edge);
     }
+  }
+
+  .buttons .tile {
+    --bg-btn: var(--orange-9);
   }
 
   .reading-panel {

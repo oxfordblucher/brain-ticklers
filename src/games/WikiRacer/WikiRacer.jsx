@@ -1,47 +1,49 @@
 import { useOutletContext, useSearchParams } from "react-router"
 import { useEffect, useState, useRef, useTransition } from "react"
 import { fetchPair, fetchArticleHTML } from "./vvw-script"
-import { GAMESTATES, encodeString, decodeString } from "../../../utils/utils.js"
+import { GAMESTATES, encodeUrl, decodeUrl } from "../../../utils/utils.js"
 import placeholder from "../../assets/puzzle-piece.webp"
 
 export default function WikiRacer() {
+  const baseState = {
+    status: GAMESTATES.idle,
+    history: [],
+    mode: "clicks"
+  }
   const { setHud } = useOutletContext()
   const panelRef = useRef()
   const [error, setError] = useState(null)
   const [pair, setPair] = useState(null)
   const [content, setContent] = useState(null)
-  const [gameState, setGameState] = useState({
-    status: GAMESTATES.idle,
-    history: [],
-    mode: "clicks"
-  })
+  const [gameState, setGameState] = useState(baseState)
   const [isPending, startTransition] = useTransition()
   const [searchParams, setSearchParams] = useSearchParams()
 
-  useEffect(() => {
+  const resetHud = () => {
     setHud({ stats: [{ label: "Start", value: "" }, { label: "Target", value: "" }] })
-    try {
-      const decoded = decodeString(searchParams.get("pair"))
-      if (decoded && decoded.length < 2) throw new Error('Invalid query string')
-      setPair({
-        start: {title: decoded[0]},
-        end: {title: decoded[1]}
-      })
-      return
-    } catch (err) {
-      console.log(err)
+  }
+
+  useEffect(() => {
+    resetHud()
+    let titles = null
+    const pairQuery = searchParams.get("pair")
+    if (pairQuery) {
+      try {
+        const decoded = decodeUrl(pairQuery)
+        if (!Array.isArray(decoded) || decoded.length < 2) throw new Error('Invalid query string')
+        titles = decoded.slice(0, 2)
+      } catch (err) {
+        setError(err)
+      }
     }
 
     const controller = new AbortController()
-    fetchPair({ signal: controller.signal })
+    fetchPair(titles, { signal: controller.signal })
       .then((res) => {
         setPair(res)
-        console.log(res)
-        const encoded = encodeString(res)
-        console.log(`encoded: ${encoded}`)
-        console.log(`decoded: ${decodeString(encoded)}`)
+        const encoded = encodeUrl([res.start?.title, res.end?.title])
       })
-      .catch(err => { if (err.name !== 'AbortError') setError(err); console.log(err) })
+      .catch(err => { if (err.name !== 'AbortError') setError(err) })
 
     return () => controller.abort()
   }, [])
@@ -57,8 +59,15 @@ export default function WikiRacer() {
     })
   }, [gameState.history.length, gameState.status, pair?.start.title, pair?.end.title])
 
+  const resetState = (full = false) => {
+    resetHud()
+    setContent(null)
+    setError(null)
+    if (full) setGameState(baseState)
+  }
+
   const getNewPair = () => {
-    setError(null);
+    resetState(true)
     startTransition(async () => {
       try {
         const next = await fetchPair()
@@ -87,7 +96,7 @@ export default function WikiRacer() {
   }
 
   const startGame = () => {
-    setError(null)
+    resetState()
     setGameState(prev => ({ ...prev, history: [], status: GAMESTATES.running }))
     getNext(pair.start.title)
   }
@@ -120,7 +129,7 @@ export default function WikiRacer() {
             </div>
           </article>
           <div className="btn-row">
-            <button className="tile" onClick={() => startGame()} disabled={isPending}>Play Now</button>
+            <button className="tile" onClick={() => startGame()} disabled={isPending || !pair}>Play Now</button>
             <button className="tile" onClick={() => getNewPair()} disabled={isPending}>Another Pair</button>
           </div>
         </div>
