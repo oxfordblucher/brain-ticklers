@@ -1,6 +1,9 @@
 import targetArticles from "./filteredList.json"
 import { safeFetch, NAMESPACES } from "../../../utils/utils.js"
 
+const header = {
+  "API-User-Agent": "APIDataRetriever/1.0 (cxf26@proton.me)"
+}
 export const fetchArticleMeta = async (titles, limit = 1) => {
   const url = "https://en.wikipedia.org/w/api.php"
   const params = {
@@ -23,7 +26,7 @@ export const fetchArticleMeta = async (titles, limit = 1) => {
     params.grnminsize = 20000
   }
 
-  const res = await safeFetch(url, params)
+  const res = await safeFetch(url, params, { headers: header })
   if (!res.ok) {
     return res
   }
@@ -60,7 +63,7 @@ export const fetchArticleHTML = async (title, challenge = false) => {
 
   let url = `https://en.wikipedia.org/w/rest.php/v1/page/${encodeURIComponent(title)}/html`
   try {
-    const res = await safeFetch(url, null, { parse: "text" })
+    const res = await safeFetch(url, null, { parse: "text", headers: header })
     if (!res.ok) return res
     const html = new DOMParser().parseFromString(res.data, 'text/html')
 

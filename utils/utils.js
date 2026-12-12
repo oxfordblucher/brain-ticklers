@@ -2,14 +2,13 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 export const NAMESPACES = new Set(['talk', 'user', 'user_talk', 'project', 'wikipedia', 'project_talk', 'wikipedia_talk', 'file', 'file_talk', 'mediawiki', 'mediawiki_talk', 'template', 'template_talk', 'help', 'help_talk', 'category', 'category_talk', 'portal', 'portal_talk', 'draft', 'draft_talk', 'mos_talk', 'timedtext', 'timedtext_talk', 'module', 'module_talk', 'event', 'event_talk', 'media', 'special', 'wp', 'wt', 'image', 'image_talk', 'tm'])
 
-export const safeFetch = async (url, params = {}, { 
-  in_app = true, 
+export const safeFetch = async (url, params = {}, {
   max_retries = 3, 
   timeout = 5000,
-  parse = 'json' 
+  parse = 'json',
+  headers = {}
 } = {}) => {
   const searchParams = new URLSearchParams(params)
-  const uaHd = in_app ? 'API-User-Agent' : 'User-Agent'
   let lastErr
   let wait = 0
 
@@ -18,9 +17,7 @@ export const safeFetch = async (url, params = {}, {
     let res
     try {
       res = await fetch(`${url}?${searchParams}`, {
-        headers: {
-          [uaHd]: 'APIDataRetriever/1.0 (cxf26@proton.me)'
-        },
+        headers: headers,
         signal: AbortSignal.timeout(timeout)
       })
     } catch (err) {
