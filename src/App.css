@@ -109,25 +109,12 @@
     height: var(--app-height);
     overflow: hidden;
     position: relative;
+    display: flex;
+    flex-direction: column;
 
-    aside {
-      position: absolute;
-
-      @media screen and (width >=720px) {
-        position: static;
-        display: flex;
-        flex-direction: column;
-        flex: 1 0 0;
-        max-width: 150px;
-        background-color: var(--violet-3);
-        border-radius: 8px;
-        padding: 1rem;
-        border: 1px solid var(--violet-6);
-      }
-
-      @media screen and (width >=1280px) {
-        max-width: 20%;
-      }
+    @media screen and (width >=720px) {
+      flex-direction: row;
+      gap: var(--gap);
     }
   }
 
@@ -135,6 +122,7 @@
     flex: 1;
     min-width: 0;
     display: flex;
+    overflow: hidden;
   }
 
   .gradient {
@@ -177,17 +165,48 @@
   }
 
   aside {
-    position: absolute;
+    background-color: var(--violet-3);
+    border: 1px solid var(--violet-6);
+    width: 100%;
+    display: flex;
+    padding: 0 8px 8px;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+
+    dl {
+      flex: 1;
+    }
+
+    dl>div {
+      display: none;
+    }
+
+    dl>div:nth-child(2) {
+      display: block;
+    }
+
+    dt {
+      font-size: 12px;
+      text-align: left;
+      margin-block: 4px;
+    }
 
     @media screen and (width >=720px) {
+      flex-direction: column;
+      flex: 1 0 0;
+      max-width: 150px;
+      border-radius: 8px;
+      padding: 1rem;
+
       dl {
         display: block;
+      }
 
-        >div {
-          margin-bottom: 1rem;
-          padding-bottom: 1rem;
-          border-bottom: 2px solid var(--gray-8);
-        }
+      dl>div {
+        display: block;
+        margin-bottom: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid var(--gray-8);
       }
 
       dt::after {
@@ -196,19 +215,13 @@
         margin-right: 8px;
       }
 
-      dt {
-        font-size: 12px;
-        text-align: left;
-        margin-bottom: 8px;
-      }
-
       dd {
         text-align: right;
       }
+    }
 
-      .buttons {
-        margin-top: auto;
-      }
+    @media screen and (width >=1280px) {
+      max-width: 25%;
     }
   }
 
@@ -376,6 +389,10 @@
           margin-top: 0;
         }
       }
+
+      img {
+        width: 100%;
+      }
     }
 
     @media screen and (width >=1280px) {
@@ -422,25 +439,68 @@
       transform: translateY(6px) scale(0.99);
       box-shadow: 0 0 0 var(--edge);
     }
+
+    &:disabled {
+      --bg-btn: var(--violet-7);
+    }
   }
 
-  .buttons .tile {
-    --bg-btn: var(--orange-9);
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+
+    .tile {
+      --bg-btn: var(--orange-9);
+
+      &:disabled {
+        --bg-btn: var(--orange-8);
+      }
+
+      @media screen and (width < 720px) {
+        padding-inline: 8px;
+        margin-bottom: 0;
+      }
+    }
+
+    span {
+      display: none;
+    }
+
+    svg {
+      display: block;
+    }
+
+    @media screen and (width >=720px) {
+      display: block;
+      margin-top: auto;
+
+      span {
+        display: block;
+      }
+
+      svg {
+        display: none;
+      }
+    }
   }
 
   .reading-panel {
     text-align: left;
     padding: 1rem;
-    background-color: var(--violet-3);
-    border-radius: 8px;
+    background-color: var(--violet-a2);
+    border-end-start-radius: 8px;
+    border-end-end-radius: 8px;
     flex: 1;
 
-    &::-webkit-scrollbar-track {
-      border-radius: 8px;
+    &::-webkit-scrollbar-track,
+    &::-webkit-scrollbar-thumb {
+      border-end-end-radius: 8px;
     }
 
-    &::-webkit-scrollbar-thumb {
-      border-radius: 8px;
+    .quotebox {
+      border: 1px solid var(--gray-12);
     }
 
     .reading-panel-inner {
@@ -448,7 +508,7 @@
       overflow: hidden;
     }
 
-    a[disabled] {
+    a[aria-disabled] {
       color: var(--gray-12);
     }
 
@@ -500,12 +560,14 @@
       margin-bottom: 1rem;
     }
 
-    h2 {
-      border-bottom: 1px solid var(--violet-11);
+    h1 {
+      max-width: var(--width-copy);
+      margin-inline: auto;
     }
 
-    .table-wrapper {
-      overflow-x: auto;
+    h1,
+    h2 {
+      border-bottom: 1px solid var(--violet-11);
     }
 
     ul,
@@ -514,7 +576,13 @@
     }
 
     @media screen and (width >=720px) {
-      margin-left: 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--violet-6);
+
+      &::-webkit-scrollbar-track,
+      &::-webkit-scrollbar-thumb {
+        border-start-end-radius: 8px;
+      }
 
       table.infobox,
       table.sidebar,
@@ -522,6 +590,12 @@
         float: right;
         width: 45%;
         margin: 0 0 1rem 2rem;
+      }
+
+      .floatleft {
+        float: left;
+        width: 45%;
+        margin-right: 1rem;
       }
 
       figure {
@@ -535,6 +609,15 @@
       figcaption {
         display: table-caption;
         caption-side: bottom;
+      }
+    }
+
+    @media screen and (width >=1280px) {
+
+      table.infobox,
+      table.sidebar,
+      .floatright {
+        width: 33%;
       }
     }
   }

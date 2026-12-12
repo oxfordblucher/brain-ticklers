@@ -78,7 +78,7 @@ export const fetchArticleHTML = async (title, challenge = false) => {
     html.querySelectorAll("table").forEach(t => {
       if (!t.classList.contains("floatright") && !t.classList.contains("infobox") && !t.classList.contains("sidebar")) {
         const wrapper = html.createElement("div")
-        wrapper.className = "table-wrapper"
+        wrapper.className = "overflow-x"
         t.before(wrapper)
         wrapper.append(t)
       }

@@ -589,6 +589,31 @@
     border-spacing: 0;
   }
 
+  .overflow-x {
+    overflow-x: auto;
+    padding-bottom: 12px;
+
+    &::-webkit-scrollbar {
+      height: 10px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background-color: var(--gray-6);
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background-color: var(--gray-9);
+    }
+  }
+
+  .overflow-x:hover {
+    --fix: ;
+
+    &::-webkit-scrollbar-thumb {
+      background-color: var(--gray-11);
+    }
+  }
+
   .overflow-y {
     overflow-y: auto;
     padding-right: 0.75rem;
