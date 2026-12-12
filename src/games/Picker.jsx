@@ -8,14 +8,14 @@ export default function Picker() {
     <>
     <div className="game-picker">
       <h2>Select a game</h2>
-      <dl className="my-0">
+      <ul className="flex-row my-0">
       {Object.entries(gamesList).map(([slug, {name, description, genre, thumbnail}]) => (
-        <Card key={slug} head={genre} title={name} image={thumbnail} >
+        <li key={slug}><Card meta={genre} title={name} image={thumbnail} >
           <p>{description}</p>
-          <Link to={`${slug}`} className="btn">Play</Link>
-        </Card>
+          <Link to={`${slug}`} className="btn tile">Play</Link>
+        </Card></li>
       ))}
-      </dl>
+      </ul>
     </div>
     </>
   )

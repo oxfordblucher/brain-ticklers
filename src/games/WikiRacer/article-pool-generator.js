@@ -89,10 +89,10 @@ const fetchThumbnails = async (titles) => {
   const params = {
     ...ACTION_PARAMS,
     redirects: '1',
-    prop: "pageimages|pageprops",
+    prop: "pageimages",
     piprop: "thumbnail",
     pilimit: "max",
-    pithumbsize: "330",
+    pithumbsize: "250",
     ppprop: "wikibase_item"
   }
 
